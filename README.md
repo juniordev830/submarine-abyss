@@ -1,5 +1,7 @@
 # Submarine Abyss
 
+**Navegação** · [Jogo em Godot](#jogo-em-godot) · [Núcleo Python e planejamento](#núcleo-python-e-planejamento) · [Código e estudo](docs/ENGENHARIA_REVERSA.md)
+
 ## Jogo em Godot
 
 **Status:** MVP inicial de exploração submarina 3D em Godot 4.2+ (GDScript).
@@ -107,3 +109,9 @@ python -m unittest discover -s tests -p 'test_*.py' -v
 ```
 
 O GitHub Actions executa a suíte em cada PR. A lista de tarefas do roteiro acima descreve o objetivo completo do jogo e não deve ser interpretada como pronto para publicação.
+
+## Código e roteiro de estudo
+
+Que caso de borda distingue falta de oxigênio de coleta fora do alcance? O [guia de engenharia reversa](docs/ENGENHARIA_REVERSA.md) reúne o mapa dos módulos e uma pergunta técnica baseada no projeto.
+
+Mantido por [João Junior](https://github.com/juniordev830).
