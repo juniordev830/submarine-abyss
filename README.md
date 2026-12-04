@@ -24,9 +24,10 @@ Instale Godot 4.2+ (edição padrão), abra `project.godot` e pressione **F5**.
 ### Testar regras
 ```bash
 godot --headless --path . --script tests/test_oxygen.gd
+godot --headless --path . --script tests/test_scene_start.gd
 ```
 
-A CI também verifica a abertura do projeto por alguns frames em modo headless.
+A CI verifica que um checkout limpo inicia a cena com a câmera, o painel da expedição e o contador de oxigênio em execução, sem abrir o editor.
 
 ### Estrutura
 - `scripts/submarine.gd`: controles e representação 3D do submarino.

@@ -18,5 +18,6 @@ jobs:
           chmod +x Godot_v4.3-stable_linux.x86_64
       - name: Check standalone gameplay rules
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_oxygen.gd
-      - name: Check project startup
-        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --quit-after 5
+      - name: Check startup on a clean checkout
+        timeout-minutes: 2
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_scene_start.gd

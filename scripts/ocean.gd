@@ -3,7 +3,7 @@ extends Node3D
 const Rules = preload("res://scripts/oxygen_rules.gd")
 const Submarine = preload("res://scripts/submarine.gd")
 
-var submarine: AbyssSubmarine
+var submarine: Submarine
 var camera: Camera3D
 var hud: Label
 var collectibles: Array[MeshInstance3D] = []
