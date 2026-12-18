@@ -35,6 +35,38 @@ A CI verifica que um checkout limpo inicia a cena com a câmera, o painel da exp
 - `scripts/oxygen_rules.gd`: regras puras de oxigênio e coleta.
 - `tests/test_oxygen.gd`: testes de regras.
 
+### Mapa de arquitetura
+
+```mermaid
+flowchart TD
+  subgraph entrada["Entrada do jogo"]
+    Projeto("Projeto<br/>project.godot")
+    Cena("Cena principal<br/>scenes/main.tscn")
+  end
+  subgraph jogo["Simulação 3D"]
+    Oceano("Mundo, coleta e HUD<br/>scripts/ocean.gd")
+    Submarino("Movimento e modelo 3D<br/>scripts/submarine.gd")
+    Oxigenio("Oxigênio e sonar<br/>scripts/oxygen_rules.gd")
+  end
+  subgraph python["Modelo independente"]
+    Missao("Missão com energia e oxigênio<br/>core.py")
+    Testes("Testes do modelo<br/>tests/test_core.py")
+  end
+  Projeto -->|inicia| Cena
+  Cena -->|carrega| Oceano
+  Oceano -->|cria e acompanha| Submarino
+  Oceano -->|calcula consumo e direção| Oxigenio
+  Testes -->|exercitam| Missao
+  classDef launch fill:#daeafb,stroke:#44698e,color:#10263b
+  classDef runtime fill:#d8eee8,stroke:#3d7768,color:#102e28
+  classDef model fill:#f4e7d4,stroke:#886c43,color:#382b17
+  class Projeto,Cena launch
+  class Oceano,Submarino,Oxigenio runtime
+  class Missao,Testes model
+```
+
+A [cena principal](scenes/main.tscn) usa o [controlador do oceano](scripts/ocean.gd), que instancia o [submarino](scripts/submarine.gd) e consulta as [regras de oxigênio e sonar](scripts/oxygen_rules.gd). O [modelo Python](core.py) tem [testes próprios](tests/test_core.py) e não é importado pelo Godot.
+
 ### Limites
 Protótipo de formas geométricas, sem biomas, inimigos, narrativas, áudio, efeitos avançados de água nem salvamento. É um jogo experimental, não uma simulação de mergulho real.
 
