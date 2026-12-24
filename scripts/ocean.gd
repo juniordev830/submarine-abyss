@@ -130,25 +130,31 @@ func _process(delta: float) -> void:
 	if not finished:
 		var drain_rate: float = Rules.oxygen_rate_at_depth(submarine.global_position.y)
 		oxygen = Rules.consume_oxygen(oxygen, delta, drain_rate)
-		for gem in collectibles:
-			gem.rotate_y(delta)
-			if Rules.can_collect(submarine.global_position.distance_to(gem.global_position)):
-				gem.queue_free()
-				collectibles.erase(gem)
-				collected += 1
-				oxygen = Rules.replenish_oxygen(oxygen)
-				break
-		if collected == 5:
-			finished = true
-			result = "MISSAO COMPLETA! Pressione R para reiniciar."
-		elif oxygen <= 0.0:
-			finished = true
-			result = "OXIGENIO ESGOTADO! Pressione R para tentar novamente."
+		if oxygen <= 0.0:
+			_finish_mission("OXIGENIO ESGOTADO! Pressione R para tentar novamente.")
+		else:
+			for gem in collectibles:
+				gem.rotate_y(delta)
+				if Rules.can_collect(submarine.global_position.distance_to(gem.global_position)):
+					gem.queue_free()
+					collectibles.erase(gem)
+					collected += 1
+					oxygen = Rules.replenish_oxygen(oxygen)
+					break
+			if collected == 5:
+				_finish_mission("MISSAO COMPLETA! Pressione R para reiniciar.")
 	_refresh_hud()
 	if is_instance_valid(camera) and is_instance_valid(submarine):
 		var target := submarine.global_position + Vector3(0, 6.0, 10.5)
 		camera.global_position = camera.global_position.lerp(target, clampf(delta * 2.2, 0.0, 1.0))
 		camera.look_at(submarine.global_position)
+
+
+func _finish_mission(message: String) -> void:
+	finished = true
+	result = message
+	submarine.velocity = Vector3.ZERO
+	submarine.set_physics_process(false)
 
 
 func _refresh_hud() -> void:

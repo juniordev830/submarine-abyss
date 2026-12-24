@@ -39,9 +39,14 @@ class Mission:
         self.carrying = False
         self.finished = False
 
-    def move(self, dx, dy, ddepth):
+    def _require_active(self):
         if self.finished:
             raise ValueError("mission already finished")
+        if self.oxygen == 0:
+            raise ValueError("oxygen exhausted")
+
+    def move(self, dx, dy, ddepth):
+        self._require_active()
         delta = [finite(v) for v in (dx, dy, ddepth)]
         next_pos = Point(self.position.x + delta[0], self.position.y + delta[1],
                          self.position.depth + delta[2])
@@ -63,12 +68,14 @@ class Mission:
             raise ValueError("oxygen exhausted")
 
     def collect(self):
+        self._require_active()
         if self.carrying or dist(tuple(vars(self.position).values()),
                                   tuple(vars(self.target).values())) > 1:
             raise ValueError("target out of range or already collected")
         self.carrying = True
 
     def deliver(self):
+        self._require_active()
         if not self.carrying or dist(tuple(vars(self.position).values()), (0, 0, 0)) > 1:
             raise ValueError("return to base with the item")
         self.finished = True
