@@ -35,6 +35,31 @@ class MissionTests(unittest.TestCase):
         self.assertEqual(mission.position, Point(0, 0, 0))
         self.assertEqual(mission.energy, 100)
 
+    def test_exhaustion_is_terminal_until_reset(self):
+        mission = Mission(target=Point(0, 0, 0), oxygen=1)
+        with self.assertRaisesRegex(ValueError, "oxygen exhausted"):
+            mission.tick(10)
+        original = (mission.position, mission.energy, mission.oxygen, mission.carrying, mission.finished)
+        for operation in (lambda: mission.move(1, 0, 0), mission.collect, mission.deliver):
+            with self.subTest(operation=operation), self.assertRaisesRegex(ValueError, "oxygen exhausted"):
+                operation()
+            self.assertEqual((mission.position, mission.energy, mission.oxygen, mission.carrying, mission.finished), original)
+        mission.reset()
+        mission.collect()
+        mission.deliver()
+        self.assertTrue(mission.finished)
+
+    def test_cannot_deliver_the_same_finished_mission_again(self):
+        mission = Mission(target=Point(0, 0, 0))
+        mission.collect()
+        mission.deliver()
+        original = (mission.position, mission.energy, mission.oxygen, mission.carrying, mission.finished)
+        for operation in (mission.collect, mission.deliver, lambda: mission.move(1, 0, 0)):
+            with self.assertRaisesRegex(ValueError, "mission already finished"):
+                operation()
+        mission.tick(10)
+        self.assertEqual((mission.position, mission.energy, mission.oxygen, mission.carrying, mission.finished), original)
+
     def test_invalid_values(self):
         mission = Mission()
         for bad in (0, -1, float("inf"), float("nan")):
