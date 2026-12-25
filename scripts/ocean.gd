@@ -118,10 +118,13 @@ func _create_collectibles() -> void:
 		collectibles.append(gem)
 
 
-func _process(delta: float) -> void:
-	if Input.is_key_pressed(KEY_R):
+func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.keycode == KEY_R and event.pressed and not event.echo:
+		get_viewport().set_input_as_handled()
 		get_tree().reload_current_scene()
-		return
+
+
+func _process(delta: float) -> void:
 	sonar_active = maxf(0.0, sonar_active - delta)
 	sonar_cooldown = maxf(0.0, sonar_cooldown - delta)
 	if not finished and Input.is_action_just_pressed("sonar") and sonar_cooldown <= 0.0 and not collectibles.is_empty():
@@ -152,6 +155,8 @@ func _process(delta: float) -> void:
 
 func _finish_mission(message: String) -> void:
 	finished = true
+	sonar_active = 0.0
+	sonar_cooldown = 0.0
 	result = message
 	submarine.velocity = Vector3.ZERO
 	submarine.set_physics_process(false)
@@ -164,7 +169,9 @@ func _refresh_hud() -> void:
 	var rate: float = Rules.oxygen_rate_at_depth(submarine.global_position.y)
 	var remaining: int = int(ceil(Rules.estimated_oxygen_seconds(oxygen, rate)))
 	var sonar_text := "SONAR: PRONTO (ESPACO)"
-	if sonar_active > 0.0:
+	if finished:
+		sonar_text = "SONAR: EXPEDICAO ENCERRADA"
+	elif sonar_active > 0.0:
 		var positions: Array[Vector3] = []
 		for pearl in collectibles:
 			positions.append(pearl.global_position)
@@ -183,11 +190,12 @@ func _refresh_hud() -> void:
 	var status_text := result
 	if oxygen <= 20.0 and not finished:
 		status_text = "ALERTA: OXIGENIO BAIXO! PROCURE PEROLAS."
-	hud.text = "SUBMARINE ABYSS  •  EXPEDICAO 01\nPEROLAS: %d / 5      OXIGENIO: %d%%\nPROFUNDIDADE: %.1f m (simulada)   ESTIMATIVA: %ds\n%s\nWASD: navegar   A/D: girar   Q/E: subir/descer   R: reiniciar\n%s" % [collected, int(oxygen), depth, remaining, sonar_text, status_text]
+	hud.text = "SUBMARINE ABYSS  •  EXPEDICAO 01\nPEROLAS: %d / 5      OXIGENIO: %d%%\nPROFUNDIDADE: %.1f m (simulada)   ESTIMATIVA: %ds\n%s\nW/S: navegar   A/D: girar   Q: descer   E: subir   R: reiniciar\n%s" % [collected, int(oxygen), depth, remaining, sonar_text, status_text]
 
 func _setup_sonar_input() -> void:
 	if not InputMap.has_action("sonar"):
 		InputMap.add_action("sonar")
 	var key := InputEventKey.new()
 	key.physical_keycode = KEY_SPACE
-	InputMap.action_add_event("sonar", key)
+	if not InputMap.action_has_event("sonar", key):
+		InputMap.action_add_event("sonar", key)

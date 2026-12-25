@@ -60,6 +60,17 @@ class MissionTests(unittest.TestCase):
         mission.tick(10)
         self.assertEqual((mission.position, mission.energy, mission.oxygen, mission.carrying, mission.finished), original)
 
+    def test_unrepresentable_numeric_input_preserves_mission(self):
+        mission = Mission()
+        with self.assertRaises(ValueError):
+            mission.move(10**1000, 0, 0)
+        self.assertEqual(mission.position, Point(0, 0, 0))
+        self.assertEqual(mission.energy, 100)
+        with self.assertRaises(ValueError):
+            Mission(energy=10**1000)
+        with self.assertRaises(ValueError):
+            Mission(target="not a Point")
+
     def test_invalid_values(self):
         mission = Mission()
         for bad in (0, -1, float("inf"), float("nan")):
