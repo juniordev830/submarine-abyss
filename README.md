@@ -4,7 +4,7 @@
 
 ## Jogo em Godot
 
-**Status:** MVP inicial de exploração submarina 3D em Godot 4.2+ (GDScript).
+**Status:** versão 0.1.0 experimental local, MVP inicial de exploração submarina 3D em Godot 4.2+ (GDScript).
 
 ### Jogabilidade
 - Controle um submarino 3D em um cenário subaquático geométrico com rochas, corais, neblina e iluminação azul.
@@ -16,7 +16,7 @@
 - **W/S ou setas para cima/baixo:** avançar e recuar.
 - **A/D ou setas esquerda/direita:** girar.
 - **Q/E:** descer/subir.
-- **R:** reiniciar expedição.
+- **R:** reiniciar expedição (um toque; segurar não reinicia continuamente).
 
 ### Rodar
 Instale Godot 4.2+ (edição padrão), abra `project.godot` e pressione **F5**.
@@ -26,9 +26,10 @@ Instale Godot 4.2+ (edição padrão), abra `project.godot` e pressione **F5**.
 godot --headless --path . --script tests/test_oxygen.gd
 godot --headless --path . --script tests/test_scene_start.gd
 godot --headless --path . --script tests/test_scene_outcome.gd
+godot --headless --path . --script tests/test_scene_restart.gd
 ```
 
-A CI verifica que um checkout limpo inicia a cena com a câmera, o painel da expedição e o contador de oxigênio em execução, sem abrir o editor.
+A CI verifica que um checkout limpo inicia a cena com a câmera, o painel da expedição e o contador de oxigênio em execução, sem abrir o editor. Também verifica o reinício real da cena mediante evento de teclado, repetição da tecla, reposição do estado e HUD final. Em Godot 4.3, o renderer dummy em modo headless emite diagnósticos `mesh_get_surface_count` no descarte das malhas, já presentes antes desta versão; as verificações encerram com sucesso. Godot 4.8 headless executa os mesmos testes sem esses diagnósticos. O teste headless não é uma validação gráfica.
 
 ### Estrutura
 - `scripts/submarine.gd`: controles e representação 3D do submarino.
@@ -56,6 +57,7 @@ flowchart TD
   Projeto -->|inicia| Cena
   Cena -->|carrega| Oceano
   Oceano -->|cria e encerra controle| Submarino
+  Oceano -->|reinicia com R sem repetição| Cena
   Oceano -->|calcula consumo e direção| Oxigenio
   Testes -->|exercitam| Missao
   classDef launch fill:#daeafb,stroke:#44698e,color:#10263b
@@ -71,6 +73,17 @@ flowchart TD
 ```
 
 A [cena principal](scenes/main.tscn) usa o [controlador do oceano](scripts/ocean.gd), que instancia o [submarino](scripts/submarine.gd) e consulta as [regras de oxigênio e sonar](scripts/oxygen_rules.gd). O [modelo Python](core.py) tem [testes próprios](tests/test_core.py) e não é importado pelo Godot.
+
+### Pacote local de fontes
+
+A versão 0.1.0 contém somente código, cenas geométricas, documentação e testes sob a [licença MIT do projeto](LICENSE). O motor Godot é instalado separadamente; o ZIP não inclui binários, áudio, texturas externas, configurações pessoais ou arquivos gerados.
+
+```bash
+python tools/build_source_release.py submarine-abyss-0.1.0.zip
+python -m zipfile -t submarine-abyss-0.1.0.zip
+```
+
+O teste Python cria dois ZIPs idênticos no mesmo ambiente, verifica a integridade, impede sobrescrita e executa a demonstração extraída. Para testar o jogo extraído, abra seu `project.godot` ou execute a suíte Godot acima. Para retornar a uma revisão anterior, restaure o respectivo pacote de fontes validado; não há dados persistentes nem migrações. Consulte [CHANGELOG](CHANGELOG.md). A exportação de um executável para distribuição com o motor, a validação gráfica e de desempenho em hardware real e o fluxo completo da missão com entrega na base ainda não foram concluídos.
 
 ### Limites
 Protótipo de formas geométricas, sem biomas, inimigos, narrativas, áudio, efeitos avançados de água nem salvamento. É um jogo experimental, não uma simulação de mergulho real.

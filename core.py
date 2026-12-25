@@ -4,9 +4,15 @@ from math import dist, isfinite
 
 
 def finite(v):
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v):
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
         raise ValueError("numeric value must be finite")
-    return float(v)
+    try:
+        value = float(v)
+    except OverflowError as error:
+        raise ValueError("numeric value must be finite") from error
+    if not isfinite(value):
+        raise ValueError("numeric value must be finite")
+    return value
 
 
 @dataclass(frozen=True)
@@ -22,6 +28,8 @@ class Point:
 
 class Mission:
     def __init__(self, target=Point(4, 0, 6), energy=100, oxygen=100, max_depth=40):
+        if not isinstance(target, Point):
+            raise ValueError("target must be a Point")
         self.target = target
         self.start_energy = finite(energy)
         self.start_oxygen = finite(oxygen)

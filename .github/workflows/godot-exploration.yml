@@ -25,3 +25,7 @@ jobs:
       - name: Check mission outcome and reset
         timeout-minutes: 2
         run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_scene_outcome.gd
+
+      - name: Check restart input and finished HUD
+        timeout-minutes: 2
+        run: ./Godot_v4.3-stable_linux.x86_64 --headless --path . --script tests/test_scene_restart.gd
